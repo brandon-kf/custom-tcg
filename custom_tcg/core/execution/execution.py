@@ -73,6 +73,10 @@ class ExecutionContext(IExecutionContext):
             action.card.name,
         )
 
+        # Poke the action to prepare for receiving input.
+        if action.state == ActionStateDef.input_received:
+            action.receive_input(context=self)
+
         next_action: IAction = action
 
         # Consider dependent selector and cost actions, then queue and provide
@@ -82,10 +86,6 @@ class ExecutionContext(IExecutionContext):
 
         if next_action.state != ActionStateDef.cancelled:
             next_action: IAction = self.next_dependent(action=next_action)
-
-        # Poke the action to prepare for receiving input.
-        if next_action.state == ActionStateDef.input_received:
-            next_action.receive_input(context=self)
 
         # Enter (execute) this action if necessary.
         if next_action.state in (ActionStateDef.queued, ActionStateDef.entered):

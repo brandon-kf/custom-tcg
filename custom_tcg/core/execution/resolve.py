@@ -22,11 +22,13 @@ class Resolve(Action):
 
     action: IAction
 
-    def __init__(
+    def __init__(  # noqa: PLR0913
         self: Resolve,
         action: IAction,
         card: ICard,
         player: IPlayer,
+        selectors: list[IAction] | None = None,
+        costs: list[IAction] | None = None,
         bind: Callable[[IAction, ICard, IPlayer], bool] | None = None,
     ) -> None:
         """Create an activation."""
@@ -34,6 +36,8 @@ class Resolve(Action):
             name=f"Resolve from card '{card.name}' action '{action.name}'",
             card=card,
             player=player,
+            selectors=selectors,
+            costs=costs,
             bind=bind,
         )
         self.action = action

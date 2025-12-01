@@ -15,6 +15,7 @@ class CardType:
 class CardTypeDef:
     """Core dimensions for card type."""
 
+    environment = CardType(name="Environment")
     process = CardType(name="Process")
     being = CardType(name="Being")
 
@@ -60,7 +61,6 @@ class ActionStateDef:
     input_received = ActionState(name="Input received")
     completed = ActionState(name="Completed")
     cancelled = ActionState(name="Cancelled")
-    stateless = ActionState(name="Stateless")
 
 
 @dataclass

@@ -24,6 +24,7 @@ class Action(IAction):
         player: IPlayer,
         state: ActionState | None = None,
         bind: Callable[[IAction, ICard, IPlayer], bool] | None = None,
+        selectors: list[IAction] | None = None,
         costs: list[IAction] | None = None,
         name: str | None = None,
     ) -> None:
@@ -35,15 +36,12 @@ class Action(IAction):
         self.state = state or ActionStateDef.not_started
         self.bind = bind
         self.notify = []
-        self.selectors = []
+        self.selectors = selectors or []
         self.costs = costs or []
 
         self.card.register(action=self)
 
-        if self.state not in (
-            ActionStateDef.not_started,
-            ActionStateDef.stateless,
-        ):
+        if self.state != ActionStateDef.not_started:
             raise NotImplementedError
 
     def change_state(self: Action, state: ActionState) -> None:

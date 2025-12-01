@@ -65,14 +65,14 @@ def test_action_initialization_with_params(
     action = Action(
         card=card_mock,
         player=player_mock,
-        state=ActionStateDef.stateless,
+        state=ActionStateDef.queued,
         bind=bind_fn,
         costs=costs,  # pyright: ignore[reportArgumentType]
         name="MyAction",
     )
 
     assert action.name == "MyAction"
-    assert action.state == ActionStateDef.stateless
+    assert action.state == ActionStateDef.queued
     assert action.bind is bind_fn
     assert action.costs is costs
     assert action in card_mock.action_registry
