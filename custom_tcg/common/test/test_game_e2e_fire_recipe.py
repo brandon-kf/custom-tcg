@@ -19,6 +19,7 @@ from custom_tcg.common.item.fire import Fire
 from custom_tcg.common.item.flint import Flint
 from custom_tcg.common.item.pile_of_wood import PileOfWood
 from custom_tcg.common.item.stick import Stick
+from custom_tcg.common.util.e2e_test_beings import activate_fire_dancer
 from custom_tcg.core.util.e2e_test import (
     choose_by_name_contains,
     end_current_process,
@@ -166,17 +167,7 @@ def test_fire_dancer_burning_stick(game: Game) -> None:
     end_current_process(g)
 
     # Turn 7 (P1): Use Fire Dancer to tame fire - transfer Burning to Stick
-    choose_by_name_contains(g, "Activate from card 'Fire Dancer'")
-
-    # Select the "Tame a fire" action (might be automatic or require selection)
-    if "Tame a fire" in [c.name for c in g.context.choices]:
-        choose_by_name_contains(g, "Tame a fire")
-
-    # Then select the item to receive burning (Stick)
-    choose_by_name_contains(g, "Select 'Stick'")
-
-    # Confirm the selection
-    choose_by_name_contains(g, "Confirm")
+    activate_fire_dancer(g, tame_fire=True)
 
     # Verify the Stick now has the Burning effect
     stick_cards = [c for c in g.context.player.played if c.name == "Stick"]
