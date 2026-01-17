@@ -11,6 +11,7 @@ from custom_tcg.common.item.pebble import Pebble
 from custom_tcg.common.item.pelt import Pelt
 from custom_tcg.common.item.stone import Stone
 from custom_tcg.common.item.stone_path import StonePath
+from custom_tcg.common.item.torch import Torch
 from custom_tcg.common.item.wood_structure import WoodStructure
 from custom_tcg.core.dimension import CardTypeDef
 from custom_tcg.core.game import Game
@@ -320,6 +321,80 @@ def activate_seamstress(
         )
         assert held is not None
         assert held.card_holding.name == "Seamstress"
+
+    step_until_available(g, max_steps=60)
+
+
+def activate_fire_dancer(
+    g: Game,
+    craft_torch: bool = False,  # noqa: FBT001, FBT002
+    tame_fire: bool = False,  # noqa: FBT001, FBT002
+    deliver: tuple[str, str] | None = None,
+) -> None:
+    """Activate Fire Dancer to craft torch or tame fire.
+
+    Args:
+        craft_torch: If True, activate torch crafting action
+        tame_fire: If True, activate fire taming action
+        deliver: If provided, deliver item to recipient as (recipient_name, item_name)
+
+    """
+    choose_by_name_contains(g, "Activate from card 'Fire Dancer'")
+
+    if craft_torch:
+        # Confirm torch creation
+        assert choose_option_then_confirm(
+            g,
+            "Select 'Torch'",
+            max_steps=40,
+        ), "Expected to select 'Torch' and confirm"
+
+        assert choose_option_then_confirm(
+            g,
+            "Select 'Stick'",
+            max_steps=40,
+        ), "Expected to select 'Stick' and confirm"
+
+        assert choose_option_then_confirm(
+            g,
+            "Select 'Cloth'",
+            max_steps=40,
+        ), "Expected to select 'Cloth' and confirm"
+
+        # Verify torch was created and held
+        torches = [c for c in g.context.player.played if isinstance(c, Torch)]
+        assert torches, "Expected a Torch to be created"
+        held = next(
+            (e for e in torches[0].effects if isinstance(e, Holding)),
+            None,
+        )
+        assert held is not None
+        assert held.card_holding.name == "Fire Dancer"
+
+    elif tame_fire:
+        # Choose fire taming action (might be automatic or require selection)
+        if "Tame a fire" in [c.name for c in g.context.choices]:
+            choose_by_name_contains(g, "Tame a fire")
+
+        # Select the item to receive burning (usually Stick)
+        choose_by_name_contains(g, "Select 'Stick'")
+
+        # Confirm the selection
+        choose_by_name_contains(g, "Confirm")
+
+    # If desired, deliver an item
+    if deliver is not None:
+        receiver_name, item_name = deliver
+        assert choose_option_then_confirm(
+            g,
+            f"Select '{receiver_name}'",
+            max_steps=60,
+        ), f"Expected to select '{receiver_name}' as receiver and confirm"
+        assert choose_option_then_confirm(
+            g,
+            f"Select '{item_name}'",
+            max_steps=60,
+        ), f"Expected to select '{item_name}' to deliver and confirm"
 
     step_until_available(g, max_steps=60)
 
